@@ -1,0 +1,75 @@
+name: Check and publish
+
+# Every 5 minutes (GitHub may start a run some minutes late): measure, keep the
+# history on the `data` branch (one commit, replaced each run), publish site/
+# to GitHub Pages. Public repo, so the Actions minutes are free.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: status
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Load history
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:state.json > data/state.json || rm -f data/state.json
+          fi
+
+      - name: Measure
+        run: node scripts/check.mjs
+
+      - name: Build
+        run: node scripts/build.mjs
+
+      - name: Save history
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/data && cp data/state.json /tmp/data/
+          cd /tmp/data
+          git init -q -b data
+          git add state.json
+          git -c user.name="status-bot" -c user.email="status-bot@users.noreply.github.com" commit -q -m "History $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" data
+
+      # Scheduled workflows stop after 60 days without activity on a public
+      # repo. Once a week, touch a file on main so this one keeps running.
+      - name: Weekly keep-alive
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%u%H)" = "100" ] && [ "$(date -u +%M)" -lt 5 ]; then
+            date -u +%FT%TZ > KEEPALIVE
+            git add KEEPALIVE
+            git -c user.name="status-bot" -c user.email="status-bot@users.noreply.github.com" commit -q -m "Keep the schedule alive"
+            git push -q
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
