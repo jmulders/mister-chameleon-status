@@ -10,7 +10,7 @@ h3{font-size:1rem;font-weight:600;margin:0}
 .muted{color:var(--muted)}
 .banner{display:flex;gap:1rem;align-items:center;padding:1.25rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);margin-top:1rem}
 .banner .dot{flex:none;width:2.25rem;height:2.25rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
-.banner.operational .dot{background:var(--ok)}.banner.degraded .dot{background:var(--warn-bar)}.banner.down .dot{background:var(--bad)}
+.banner.operational .dot{background:var(--ok)}.banner.unknown .dot{background:var(--muted)}.banner.degraded .dot{background:var(--warn-bar)}.banner.down .dot{background:var(--bad)}
 .banner .title{margin:0;font:600 1.15rem/1.3 Poppins,system-ui,sans-serif}.banner .sub{margin:.15rem 0 0;color:var(--muted);font-size:.875rem}
 .comp{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem}
 .head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.75rem}

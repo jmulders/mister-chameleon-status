@@ -16,5 +16,6 @@ assert.equal(uptime(days, "cms"), null);
 const html = render({ recent: [], days: {}, incidents: [{ id: "app", start: "2026-12-21T10:00:00Z" }], updatedAt: null }, new Date("2026-12-22T00:00:00Z"));
 assert.match(html, /storing sinds/);
 assert.match(html, /Alle systemen werken|Er is een storing/);
-assert.ok(!html.includes("<script"), "the page needs no scripts");
+assert.equal((html.match(/<script/g) ?? []).length, 1, "one small inline script, for the stale warning");
+assert.match(html, /data-updated=""/);
 console.log("ok");

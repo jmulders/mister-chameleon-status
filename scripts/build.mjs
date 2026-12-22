@@ -97,12 +97,18 @@ export function render(state, now = new Date()) {
 <body>
 <header class="top"><a class="brand" href="https://www.misterchameleon.nl/">Mister Chameleon</a><span class="muted">Status</span></header>
 <main>
-<div class="banner ${bannerState}" role="status"><span class="dot" aria-hidden="true">${ICON[bannerState]}</span><div><p class="title">${banner}</p><p class="sub">Laatst gecontroleerd ${state.updatedAt ? dutchTime(state.updatedAt) : "nog niet"}. We meten elke paar minuten.</p></div></div>
+<div class="banner ${bannerState}" role="status" id="banner" data-updated="${esc(state.updatedAt ?? "")}"><span class="dot" aria-hidden="true">${ICON[bannerState]}</span><div><p class="title">${banner}</p><p class="sub">Laatst gecontroleerd ${state.updatedAt ? dutchTime(state.updatedAt) : "nog niet"}. We meten elke paar minuten.</p></div></div>
 ${rows}
 <h2>Storingen</h2>
 ${incidentHtml}
 <p class="legend"><span><span class="key operational"></span> geen storing</span><span><span class="key degraded"></span> verstoord of kort onderbroken</span><span><span class="key down"></span> storing (10 minuten of langer)</span><span><span class="key nodata"></span> geen metingen</span></p>
 </main>
+<script>
+// Older than 20 minutes: the checks are behind, so do not claim all is well.
+(function(){var b=document.getElementById("banner"),u=Date.parse(b.dataset.updated||"");
+if(!u||Date.now()-u<20*60e3)return;b.className="banner unknown";
+b.querySelector(".dot").textContent="?";b.querySelector(".title").textContent="De metingen lopen achter";})();
+</script>
 <footer class="muted">Deze pagina staat los van het platform, zodat ze ook bij een storing bereikbaar blijft. <a href="status.json">status.json</a></footer>
 </body>
 </html>
